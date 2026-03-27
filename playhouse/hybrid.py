@@ -1,9 +1,7 @@
 from peewee import ModelDescriptor
 
-
-# Hybrid methods/attributes, based on similar functionality in SQLAlchemy:
-# http://docs.sqlalchemy.org/en/improve_toc/orm/extensions/hybrid.html
 class hybrid_method(ModelDescriptor):
+
     def __init__(self, func, expr=None):
         self.func = func
         self.expr = expr or func
@@ -14,11 +12,10 @@ class hybrid_method(ModelDescriptor):
         return self.func.__get__(instance, instance_type)
 
     def expression(self, expr):
-        self.expr = expr
-        return self
-
+        pass
 
 class hybrid_property(ModelDescriptor):
+
     def __init__(self, fget, fset=None, fdel=None, expr=None):
         self.fget = fget
         self.fset = fset
@@ -41,13 +38,10 @@ class hybrid_property(ModelDescriptor):
         self.fdel(instance)
 
     def setter(self, fset):
-        self.fset = fset
-        return self
+        pass
 
     def deleter(self, fdel):
-        self.fdel = fdel
-        return self
+        pass
 
     def expression(self, expr):
-        self.expr = expr
-        return self
+        pass

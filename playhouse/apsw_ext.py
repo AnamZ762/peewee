@@ -27,114 +27,65 @@ from peewee import Insert
 from peewee import TimeField as _TimeField
 from peewee import logger
 
-
 class APSWDatabase(SqliteDatabase):
-    server_version = tuple(int(i) for i in apsw.sqlitelibversion().split('.'))
+    server_version = tuple((int(i) for i in apsw.sqlitelibversion().split('.')))
 
     def __init__(self, database, **kwargs):
         self._modules = {}
         super(APSWDatabase, self).__init__(database, **kwargs)
 
     def register_module(self, mod_name, mod_inst):
-        self._modules[mod_name] = mod_inst
-        if not self.is_closed():
-            self.connection().createmodule(mod_name, mod_inst)
+        pass
 
     def unregister_module(self, mod_name):
-        del(self._modules[mod_name])
+        pass
 
     def _connect(self):
-        conn = apsw.Connection(self.database, **self.connect_params)
-        if self._timeout is not None:
-            conn.setbusytimeout(self._timeout * 1000)
-        try:
-            self._add_conn_hooks(conn)
-        except:
-            conn.close()
-            raise
-        return conn
+        pass
 
     def _add_conn_hooks(self, conn):
-        super(APSWDatabase, self)._add_conn_hooks(conn)
-        self._load_modules(conn)  # APSW-only.
+        pass
 
     def _load_modules(self, conn):
-        for mod_name, mod_inst in self._modules.items():
-            conn.createmodule(mod_name, mod_inst)
-        return conn
+        pass
 
     def _load_aggregates(self, conn):
-        for name, (klass, num_params) in self._aggregates.items():
-            def make_aggregate():
-                return (klass(), klass.step, klass.finalize)
-            conn.createaggregatefunction(name, make_aggregate)
+        pass
 
     def _load_collations(self, conn):
-        for name, fn in self._collations.items():
-            conn.createcollation(name, fn)
+        pass
 
     def _load_functions(self, conn):
-        for name, (fn, num_params, deterministic) in self._functions.items():
-            args = (deterministic,) if deterministic else ()
-            conn.createscalarfunction(name, fn, num_params, *args)
+        pass
 
     def _load_extensions(self, conn):
-        conn.enableloadextension(True)
-        for extension in self._extensions:
-            conn.loadextension(extension)
+        pass
 
     def load_extension(self, extension):
-        self._extensions.add(extension)
-        if not self.is_closed():
-            conn = self.connection()
-            conn.enableloadextension(True)
-            conn.loadextension(extension)
+        pass
 
     def last_insert_id(self, cursor, query_type=None):
-        if not self.returning_clause:
-            return cursor.connection.last_insert_rowid()
-        elif query_type == Insert.SIMPLE:
-            try:
-                return cursor[0][0]
-            except (AttributeError, IndexError, TypeError):
-                pass
-        return cursor
+        pass
 
     def rows_affected(self, cursor):
-        try:
-            return cursor.connection.changes()
-        except AttributeError:
-            return cursor.cursor.connection.changes()  # RETURNING query.
+        pass
 
     def begin(self, lock_type='deferred'):
-        self.cursor().execute('begin %s;' % lock_type)
+        pass
 
     def commit(self):
-        with __exception_wrapper__:
-            curs = self.cursor()
-            if curs.connection.getautocommit():
-                return False
-            curs.execute('commit;')
-        return True
+        pass
 
     def rollback(self):
-        with __exception_wrapper__:
-            curs = self.cursor()
-            if curs.connection.getautocommit():
-                return False
-            curs.execute('rollback;')
-        return True
-
+        pass
 
 def nh(s, v):
-    if v is not None:
-        return str(v)
+    pass
 
 class BooleanField(_BooleanField):
+
     def db_value(self, v):
-        v = super(BooleanField, self).db_value(v)
-        if v is not None:
-            return v and 1 or 0
+        pass
 
 class DateField(_DateField):
     db_value = nh

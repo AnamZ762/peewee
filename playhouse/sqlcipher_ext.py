@@ -47,52 +47,27 @@ https://gist.github.com/thedod/11048875
 import datetime
 import decimal
 import sys
-
 from peewee import *
 try:
     from sqlcipher3 import dbapi2 as sqlcipher
 except ImportError:
     from pysqlcipher3 import dbapi2 as sqlcipher
-
 sqlcipher.register_adapter(decimal.Decimal, str)
 sqlcipher.register_adapter(datetime.date, str)
 sqlcipher.register_adapter(datetime.time, str)
 __sqlcipher_version__ = sqlcipher.sqlite_version_info
 
-
 class _SqlCipherDatabase(object):
     server_version = __sqlcipher_version__
 
     def _connect(self):
-        params = dict(self.connect_params)
-        passphrase = params.pop('passphrase', '').replace("'", "''")
-
-        conn = sqlcipher.connect(self.database, isolation_level=None, **params)
-        try:
-            if passphrase:
-                conn.execute("PRAGMA key='%s'" % passphrase)
-            self._add_conn_hooks(conn)
-        except:
-            conn.close()
-            raise
-        return conn
+        pass
 
     def set_passphrase(self, passphrase):
-        if not self.is_closed():
-            raise ImproperlyConfigured('Cannot set passphrase when database '
-                                       'is open. To change passphrase of an '
-                                       'open database use the rekey() method.')
-
-        self.connect_params['passphrase'] = passphrase
+        pass
 
     def rekey(self, passphrase):
-        if self.is_closed():
-            self.connect()
-
-        self.execute_sql("PRAGMA rekey='%s'" % passphrase.replace("'", "''"))
-        self.connect_params['passphrase'] = passphrase
-        return True
-
+        pass
 
 class SqlCipherDatabase(_SqlCipherDatabase, SqliteDatabase):
     pass

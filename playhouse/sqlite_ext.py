@@ -2,7 +2,6 @@ import json
 import re
 import sys
 import warnings
-
 from peewee import *
 from peewee import ColumnBase
 from peewee import EnclosedNodeList
@@ -18,71 +17,54 @@ from peewee import sqlite3
 from playhouse.sqlite_udf import JSON
 from playhouse.sqlite_udf import RANK
 from playhouse.sqlite_udf import register_udf_groups
-
-
-
 FTS3_MATCHINFO = 'pcx'
 FTS4_MATCHINFO = 'pcnalx'
 if sqlite3 is not None:
     FTS_VERSION = 4 if sqlite3.sqlite_version_info[:3] >= (3, 7, 4) else 3
 else:
     FTS_VERSION = 3
-
 FTS5_MIN_SQLITE_VERSION = (3, 9, 0)
-
 
 class RowIDField(AutoField):
     auto_increment = True
     column_name = name = required_name = 'rowid'
 
     def bind(self, model, name, *args):
-        if name != self.required_name:
-            raise ValueError('%s must be named "%s".' %
-                             (type(self), self.required_name))
-        super(RowIDField, self).bind(model, name, *args)
-
+        pass
 
 class DocIDField(RowIDField):
     column_name = name = required_name = 'docid'
 
-
 class AutoIncrementField(AutoField):
-    def ddl(self, ctx):
-        node_list = super(AutoIncrementField, self).ddl(ctx)
-        return NodeList((node_list, SQL('AUTOINCREMENT')))
 
+    def ddl(self, ctx):
+        pass
 
 class TDecimalField(DecimalField):
     field_type = 'TEXT'
-    def get_modifiers(self): pass
 
+    def get_modifiers(self):
+        pass
 
 class ISODateTimeField(DateTimeField):
-    formats = [
-        '%Y-%m-%dT%H:%M:%S.%f%z',
-        '%Y-%m-%dT%H:%M:%S%z',
-        '%Y-%m-%dT%H:%M:%S.%f',
-        '%Y-%m-%dT%H:%M:%S',
-        '%Y-%m-%d',
-    ]
+    formats = ['%Y-%m-%dT%H:%M:%S.%f%z', '%Y-%m-%dT%H:%M:%S%z', '%Y-%m-%dT%H:%M:%S.%f', '%Y-%m-%dT%H:%M:%S', '%Y-%m-%d']
 
     def db_value(self, value):
-        if value:
-            return value.isoformat()
-
+        pass
 
 class JSONPath(ColumnBase):
+
     def __init__(self, field, path=None):
         super(JSONPath, self).__init__()
         self._field = field
         self._path = path or ()
 
     def _converter(self, value):
-        return self._field.python_value(value)
+        pass
 
     @property
     def path(self):
-        return Value('$%s' % ''.join(self._path))
+        pass
 
     def __getitem__(self, idx):
         if isinstance(idx, int) or idx == '#':
@@ -92,76 +74,66 @@ class JSONPath(ColumnBase):
         return type(self)(self._field, self._path + (item,))
 
     def append(self, value, as_json=None):
-        if as_json or isinstance(value, (list, dict)):
-            value = fn.json(self._field._json_dumps(value))
-        return fn.json_set(self._field, self['#'].path, value)
+        pass
 
     def _json_operation(self, func, value, as_json=None):
-        if as_json or isinstance(value, (list, dict)):
-            value = fn.json(self._field._json_dumps(value))
-        return func(self._field, self.path, value)
+        pass
 
     def insert(self, value, as_json=None):
-        return self._json_operation(fn.json_insert, value, as_json)
+        pass
 
     def set(self, value, as_json=None):
-        return self._json_operation(fn.json_set, value, as_json)
+        pass
 
     def replace(self, value, as_json=None):
-        return self._json_operation(fn.json_replace, value, as_json)
+        pass
 
     def update(self, value):
-        return self.set(fn.json_patch(self, self._field._json_dumps(value)))
+        pass
 
     def remove(self):
-        return fn.json_remove(self._field, self.path)
+        pass
 
     def json_type(self):
-        return fn.json_type(self._field, self.path)
+        pass
 
     def length(self):
-        return fn.json_array_length(self._field, self.path)
+        pass
 
     def children(self):
-        return fn.json_each(self._field, self.path)
+        pass
 
     def tree(self):
-        return fn.json_tree(self._field, self.path)
+        pass
 
     def __sql__(self, ctx):
-        return ctx.sql(fn.json_extract(self._field, self.path)
-                       if self._path else self._field)
+        return ctx.sql(fn.json_extract(self._field, self.path) if self._path else self._field)
 
 class JSONBPath(JSONPath):
+
     def append(self, value, as_json=None):
-        if as_json or isinstance(value, (list, dict)):
-            value = fn.jsonb(self._field._json_dumps(value))
-        return fn.jsonb_set(self._field, self['#'].path, value)
+        pass
 
     def _json_operation(self, func, value, as_json=None):
-        if as_json or isinstance(value, (list, dict)):
-            value = fn.jsonb(self._field._json_dumps(value))
-        return func(self._field, self.path, value)
+        pass
 
     def insert(self, value, as_json=None):
-        return self._json_operation(fn.jsonb_insert, value, as_json)
+        pass
 
     def set(self, value, as_json=None):
-        return self._json_operation(fn.jsonb_set, value, as_json)
+        pass
 
     def replace(self, value, as_json=None):
-        return self._json_operation(fn.jsonb_replace, value, as_json)
+        pass
 
     def update(self, value):
-        return self.set(fn.jsonb_patch(self, self._field._json_dumps(value)))
+        pass
 
     def remove(self):
-        return fn.jsonb_remove(self._field, self.path)
+        pass
 
     def __sql__(self, ctx):
-        return ctx.sql(fn.jsonb_extract(self._field, self.path)
-                       if self._path else self._field)
-
+        return ctx.sql(fn.jsonb_extract(self._field, self.path) if self._path else self._field)
 
 class JSONField(TextField):
     field_type = 'JSON'
@@ -174,24 +146,13 @@ class JSONField(TextField):
         super(JSONField, self).__init__(**kwargs)
 
     def python_value(self, value):
-        if value is not None:
-            try:
-                return self._json_loads(value)
-            except (TypeError, ValueError):
-                return value
+        pass
 
     def db_value(self, value):
-        if value is not None:
-            if not isinstance(value, Node):
-                value = fn.json(self._json_dumps(value))
-            return value
+        pass
 
     def _e(op):
-        def inner(self, rhs):
-            if isinstance(rhs, (list, dict)):
-                rhs = AsIs(rhs, self.db_value)
-            return Expression(self, op, rhs)
-        return inner
+        pass
     __eq__ = _e(OP.EQ)
     __ne__ = _e(OP.NE)
     __gt__ = _e(OP.GT)
@@ -204,39 +165,37 @@ class JSONField(TextField):
         return self.Path(self)[item]
 
     def extract(self, *paths):
-        paths = [Value(p, converter=False) for p in paths]
-        return fn.json_extract(self, *paths)
+        pass
+
     def extract_json(self, path):
-        return Expression(self, '->', Value(path, converter=False))
+        pass
+
     def extract_text(self, path):
-        return Expression(self, '->>', Value(path, converter=False))
+        pass
 
     def append(self, value, as_json=None):
-        return self.Path(self).append(value, as_json)
+        pass
 
     def insert(self, value, as_json=None):
-        return self.Path(self).insert(value, as_json)
+        pass
 
     def set(self, value, as_json=None):
-        return self.Path(self).set(value, as_json)
+        pass
 
     def replace(self, value, as_json=None):
-        return self.Path(self).replace(value, as_json)
+        pass
 
     def update(self, data):
-        return self.Path(self).update(data)
+        pass
 
     def remove(self, *paths):
-        if not paths:
-            return self.Path(self).remove()
-        return fn.json_remove(self, *paths)
+        pass
 
     def json_type(self):
-        return fn.json_type(self)
+        pass
 
     def length(self, path=None):
-        args = (self, path) if path else (self,)
-        return fn.json_array_length(*args)
+        pass
 
     def children(self):
         """
@@ -253,119 +212,57 @@ class JSONField(TextField):
         json JSON hidden (1st input parameter to function)
         root TEXT hidden (2nd input parameter, path at which to start)
         """
-        return fn.json_each(self)
+        pass
 
     def tree(self):
-        return fn.json_tree(self)
-
+        pass
 
 class JSONBField(JSONField):
     field_type = 'JSONB'
     Path = JSONBPath
 
     def db_value(self, value):
-        if value is not None:
-            if not isinstance(value, Node):
-                value = fn.jsonb(self._json_dumps(value))
-            return value
+        pass
 
     def json(self):
-        return fn.json(self)
+        pass
 
     def extract(self, *paths):
-        paths = [Value(p, converter=False) for p in paths]
-        return fn.jsonb_extract(self, *paths)
+        pass
 
     def remove(self, *paths):
-        if not paths:
-            return self.Path(self).remove()
-        return fn.jsonb_remove(self, *paths)
-
+        pass
 
 class SearchField(Field):
+
     def __init__(self, unindexed=False, column_name=None, **k):
         if k:
-            raise ValueError('SearchField does not accept these keyword '
-                             'arguments: %s.' % sorted(k))
-        super(SearchField, self).__init__(unindexed=unindexed,
-                                          column_name=column_name, null=True)
+            raise ValueError('SearchField does not accept these keyword arguments: %s.' % sorted(k))
+        super(SearchField, self).__init__(unindexed=unindexed, column_name=column_name, null=True)
 
     def match(self, term):
-        return match(self, term)
+        pass
 
     @property
     def fts_column_index(self):
-        if not hasattr(self, '_fts_column_index'):
-            search_fields = [f.name for f in self.model._meta.sorted_fields
-                             if isinstance(f, SearchField)]
-            self._fts_column_index = search_fields.index(self.name)
-        return self._fts_column_index
+        pass
 
     def highlight(self, left, right):
-        column_idx = self.fts_column_index
-        return fn.highlight(self.model._meta.entity, column_idx, left, right)
+        pass
 
     def snippet(self, left, right, over_length='...', max_tokens=16):
-        if not (0 < max_tokens < 65):
-            raise ValueError('max_tokens must be between 1 and 64 (inclusive)')
-        column_idx = self.fts_column_index
-        return fn.snippet(self.model._meta.entity, column_idx, left, right,
-                          over_length, max_tokens)
-
+        pass
 
 class VirtualTableSchemaManager(SchemaManager):
+
     def _create_virtual_table(self, safe=True, **options):
-        options = self.model.clean_options(
-            merge_dict(self.model._meta.options, options))
-
-        # Structure:
-        # CREATE VIRTUAL TABLE <model>
-        # USING <extension_module>
-        # ([prefix_arguments, ...] fields, ... [arguments, ...], [options...])
-        ctx = self._create_context()
-        ctx.literal('CREATE VIRTUAL TABLE ')
-        if safe:
-            ctx.literal('IF NOT EXISTS ')
-        (ctx
-         .sql(self.model)
-         .literal(' USING '))
-
-        ext_module = self.model._meta.extension_module
-        if isinstance(ext_module, Node):
-            return ctx.sql(ext_module)
-
-        ctx.sql(SQL(ext_module)).literal(' ')
-        arguments = []
-        meta = self.model._meta
-
-        if meta.prefix_arguments:
-            arguments.extend([SQL(a) for a in meta.prefix_arguments])
-
-        # Constraints, data-types, foreign and primary keys are all omitted.
-        for field in meta.sorted_fields:
-            if isinstance(field, (RowIDField)) or field._hidden:
-                continue
-            field_def = [Entity(field.column_name)]
-            if field.unindexed:
-                field_def.append(SQL('UNINDEXED'))
-            arguments.append(NodeList(field_def))
-
-        if meta.arguments:
-            arguments.extend([SQL(a) for a in meta.arguments])
-
-        if options:
-            arguments.extend(self._create_table_option_sql(options))
-        return ctx.sql(EnclosedNodeList(arguments))
+        pass
 
     def _create_table(self, safe=True, **options):
-        if issubclass(self.model, VirtualModel):
-            return self._create_virtual_table(safe, **options)
-
-        return super(VirtualTableSchemaManager, self)._create_table(
-            safe, **options)
-
+        pass
 
 class VirtualModel(Model):
+
     class Meta:
         arguments = None
         extension_module = None
@@ -375,40 +272,13 @@ class VirtualModel(Model):
 
     @classmethod
     def clean_options(cls, options):
-        return options
-
+        pass
 
 class BaseFTSModel(VirtualModel):
+
     @classmethod
     def clean_options(cls, options):
-        content = options.get('content')
-        prefix = options.get('prefix')
-        tokenize = options.get('tokenize')
-        content_rowid = options.get('content_rowid')
-
-        if isinstance(content, str) and content == '':
-            # Special-case content-less full-text search tables.
-            options['content'] = "''"
-        elif isinstance(content, Field):
-            # Special-case to ensure fields are fully-qualified.
-            options['content'] = Entity(content.model._meta.table_name,
-                                        content.column_name)
-
-        if content_rowid is not None:
-            options['content_rowid'] = content_rowid
-
-        if prefix:
-            if isinstance(prefix, (list, tuple)):
-                prefix = ','.join([str(i) for i in prefix])
-            options['prefix'] = "'%s'" % prefix.strip("' ")
-
-        if tokenize and cls._meta.extension_module.lower() == 'fts5':
-            # Tokenizers need to be in quoted string for FTS5, but not for FTS3
-            # or FTS4.
-            options['tokenize'] = '"%s"' % tokenize
-
-        return options
-
+        pass
 
 class FTSModel(BaseFTSModel):
     """
@@ -416,7 +286,6 @@ class FTSModel(BaseFTSModel):
     search extensions. Peewee automatically determines which version of the
     FTS extension is supported and will use FTS4 if possible.
     """
-    # FTS3/4 uses "docid" in the same way a normal table uses "rowid".
     docid = DocIDField()
 
     class Meta:
@@ -424,145 +293,80 @@ class FTSModel(BaseFTSModel):
 
     @classmethod
     def _fts_cmd(cls, cmd):
-        tbl = cls._meta.table_name
-        res = cls._meta.database.execute_sql(
-            "INSERT INTO %s(%s) VALUES('%s');" % (tbl, tbl, cmd))
-        return res.fetchone()
+        pass
 
     @classmethod
     def optimize(cls):
-        return cls._fts_cmd('optimize')
+        pass
 
     @classmethod
     def rebuild(cls):
-        return cls._fts_cmd('rebuild')
+        pass
 
     @classmethod
     def integrity_check(cls):
-        return cls._fts_cmd('integrity-check')
+        pass
 
     @classmethod
     def merge(cls, blocks=200, segments=8):
-        return cls._fts_cmd('merge=%s,%s' % (blocks, segments))
+        pass
 
     @classmethod
     def automerge(cls, state=True):
-        return cls._fts_cmd('automerge=%s' % (state and '1' or '0'))
+        pass
 
     @classmethod
     def match(cls, term):
         """
         Generate a `MATCH` expression appropriate for searching this table.
         """
-        return match(cls._meta.entity, term)
+        pass
 
     @classmethod
     def rank(cls, *weights):
-        matchinfo = fn.matchinfo(cls._meta.entity, FTS3_MATCHINFO)
-        return fn.fts_rank(matchinfo, *weights)
+        pass
 
     @classmethod
     def bm25(cls, *weights):
-        match_info = fn.matchinfo(cls._meta.entity, FTS4_MATCHINFO)
-        return fn.fts_bm25(match_info, *weights)
+        pass
 
     @classmethod
     def bm25f(cls, *weights):
-        match_info = fn.matchinfo(cls._meta.entity, FTS4_MATCHINFO)
-        return fn.fts_bm25f(match_info, *weights)
+        pass
 
     @classmethod
     def lucene(cls, *weights):
-        match_info = fn.matchinfo(cls._meta.entity, FTS4_MATCHINFO)
-        return fn.fts_lucene(match_info, *weights)
+        pass
 
     @classmethod
-    def _search(cls, term, weights, with_score, score_alias, score_fn,
-                explicit_ordering):
-        if not weights:
-            rank = score_fn()
-        elif isinstance(weights, dict):
-            weight_args = []
-            for field in cls._meta.sorted_fields:
-                # Attempt to get the specified weight of the field by looking
-                # it up using it's field instance followed by name.
-                field_weight = weights.get(field, weights.get(field.name, 1.0))
-                weight_args.append(field_weight)
-            rank = score_fn(*weight_args)
-        else:
-            rank = score_fn(*weights)
-
-        selection = ()
-        order_by = rank
-        if with_score:
-            selection = (cls, rank.alias(score_alias))
-        if with_score and not explicit_ordering:
-            order_by = SQL(score_alias)
-
-        return (cls
-                .select(*selection)
-                .where(cls.match(term))
-                .order_by(order_by))
+    def _search(cls, term, weights, with_score, score_alias, score_fn, explicit_ordering):
+        pass
 
     @classmethod
-    def search(cls, term, weights=None, with_score=False, score_alias='score',
-               explicit_ordering=False):
+    def search(cls, term, weights=None, with_score=False, score_alias='score', explicit_ordering=False):
         """Full-text search using selected `term`."""
-        return cls._search(
-            term,
-            weights,
-            with_score,
-            score_alias,
-            cls.rank,
-            explicit_ordering)
+        pass
 
     @classmethod
-    def search_bm25(cls, term, weights=None, with_score=False,
-                    score_alias='score', explicit_ordering=False):
+    def search_bm25(cls, term, weights=None, with_score=False, score_alias='score', explicit_ordering=False):
         """Full-text search for selected `term` using BM25 algorithm."""
-        return cls._search(
-            term,
-            weights,
-            with_score,
-            score_alias,
-            cls.bm25,
-            explicit_ordering)
+        pass
 
     @classmethod
-    def search_bm25f(cls, term, weights=None, with_score=False,
-                     score_alias='score', explicit_ordering=False):
+    def search_bm25f(cls, term, weights=None, with_score=False, score_alias='score', explicit_ordering=False):
         """Full-text search for selected `term` using BM25 algorithm."""
-        return cls._search(
-            term,
-            weights,
-            with_score,
-            score_alias,
-            cls.bm25f,
-            explicit_ordering)
+        pass
 
     @classmethod
-    def search_lucene(cls, term, weights=None, with_score=False,
-                      score_alias='score', explicit_ordering=False):
+    def search_lucene(cls, term, weights=None, with_score=False, score_alias='score', explicit_ordering=False):
         """Full-text search for selected `term` using BM25 algorithm."""
-        return cls._search(
-            term,
-            weights,
-            with_score,
-            score_alias,
-            cls.lucene,
-            explicit_ordering)
-
-
+        pass
 _alphabet = 'abcdefghijklmnopqrstuvwxyz'
-_alphanum = (set('\t ,"(){}*:_+0123456789') |
-             set(_alphabet) |
-             set(_alphabet.upper()) |
-             set((chr(26),)))
-_invalid_ascii = set(chr(p) for p in range(128) if chr(p) not in _alphanum)
+_alphanum = set('\t ,"(){}*:_+0123456789') | set(_alphabet) | set(_alphabet.upper()) | set((chr(26),))
+_invalid_ascii = set((chr(p) for p in range(128) if chr(p) not in _alphanum))
 del _alphabet
 del _alphanum
-_quote_re = re.compile(r'[^\s"]+|"[^"\\]*(?:\\.[^"\\]*)*"')
-
+_quote_re = re.compile('[^\\s"]+|"[^"\\\\]*(?:\\\\.[^"\\\\]*)*"')
 
 class FTS5Model(BaseFTSModel):
     """
@@ -618,52 +422,19 @@ class FTS5Model(BaseFTSModel):
     * highlight(tbl, col_idx, prefix, suffix)
     * snippet(tbl, col_idx, prefix, suffix, ?, max_tokens)
     """
-    # FTS5 does not support declared primary keys, but we can use the
-    # implicit rowid.
     rowid = RowIDField()
 
     class Meta:
         extension_module = 'fts5'
-
-    _error_messages = {
-        'field_type': ('Besides the implicit `rowid` column, all columns must '
-                       'be instances of SearchField'),
-        'index': 'Secondary indexes are not supported for FTS5 models',
-        'pk': 'FTS5 models must use the default `rowid` primary key',
-    }
+    _error_messages = {'field_type': 'Besides the implicit `rowid` column, all columns must be instances of SearchField', 'index': 'Secondary indexes are not supported for FTS5 models', 'pk': 'FTS5 models must use the default `rowid` primary key'}
 
     @classmethod
     def validate_model(cls):
-        # Perform FTS5-specific validation and options post-processing.
-        if cls._meta.primary_key.name != 'rowid':
-            raise ImproperlyConfigured(cls._error_messages['pk'])
-        for field in cls._meta.fields.values():
-            if not isinstance(field, (SearchField, RowIDField)):
-                raise ImproperlyConfigured(cls._error_messages['field_type'])
-        if cls._meta.indexes:
-            raise ImproperlyConfigured(cls._error_messages['index'])
+        pass
 
     @classmethod
     def fts5_installed(cls):
-        if sqlite3.sqlite_version_info[:3] < FTS5_MIN_SQLITE_VERSION:
-            return False
-
-        # Test in-memory DB to determine if the FTS5 extension is installed.
-        tmp_db = sqlite3.connect(':memory:')
-        try:
-            tmp_db.execute('CREATE VIRTUAL TABLE fts5test USING fts5 (data);')
-        except:
-            try:
-                tmp_db.enable_load_extension(True)
-                tmp_db.load_extension('fts5')
-            except:
-                return False
-            else:
-                cls._meta.database.load_extension('fts5')
-        finally:
-            tmp_db.close()
-
-        return True
+        pass
 
     @staticmethod
     def validate_query(query):
@@ -672,182 +443,84 @@ class FTS5Model(BaseFTSModel):
         valid FTS5 query. Note: this simply looks at the characters being
         used, and is not guaranteed to catch all problematic queries.
         """
-        tokens = _quote_re.findall(query)
-        for token in tokens:
-            if token.startswith('"') and token.endswith('"'):
-                continue
-            if set(token) & _invalid_ascii:
-                return False
-        return True
+        pass
 
     @staticmethod
     def clean_query(query, replace=chr(26)):
         """
         Clean a query of invalid tokens.
         """
-        accum = []
-        any_invalid = False
-        tokens = _quote_re.findall(query)
-        for token in tokens:
-            if token.startswith('"') and token.endswith('"'):
-                accum.append(token)
-                continue
-            token_set = set(token)
-            invalid_for_token = token_set & _invalid_ascii
-            if invalid_for_token:
-                any_invalid = True
-                for c in invalid_for_token:
-                    token = token.replace(c, replace)
-            accum.append(token)
-
-        if any_invalid:
-            return ' '.join(accum)
-        return query
+        pass
 
     @classmethod
     def match(cls, term):
         """
         Generate a `MATCH` expression appropriate for searching this table.
         """
-        return match(cls._meta.entity, term)
+        pass
 
     @classmethod
     def rank(cls, *args):
-        return cls.bm25(*args) if args else SQL('rank')
+        pass
 
     @classmethod
     def bm25(cls, *weights):
-        return fn.bm25(cls._meta.entity, *weights)
+        pass
 
     @classmethod
-    def search(cls, term, weights=None, with_score=False, score_alias='score',
-               explicit_ordering=False):
+    def search(cls, term, weights=None, with_score=False, score_alias='score', explicit_ordering=False):
         """Full-text search using selected `term`."""
-        return cls.search_bm25(
-            FTS5Model.clean_query(term),
-            weights,
-            with_score,
-            score_alias,
-            explicit_ordering)
+        pass
 
     @classmethod
-    def search_bm25(cls, term, weights=None, with_score=False,
-                    score_alias='score', explicit_ordering=False):
+    def search_bm25(cls, term, weights=None, with_score=False, score_alias='score', explicit_ordering=False):
         """Full-text search using selected `term`."""
-        if not weights:
-            rank = SQL('rank')
-        elif isinstance(weights, dict):
-            weight_args = []
-            for field in cls._meta.sorted_fields:
-                if isinstance(field, SearchField) and not field.unindexed:
-                    weight_args.append(
-                        weights.get(field, weights.get(field.name, 1.0)))
-            rank = fn.bm25(cls._meta.entity, *weight_args)
-        else:
-            rank = fn.bm25(cls._meta.entity, *weights)
-
-        selection = ()
-        order_by = rank
-        if with_score:
-            selection = (cls, rank.alias(score_alias))
-        if with_score and not explicit_ordering:
-            order_by = SQL(score_alias)
-
-        return (cls
-                .select(*selection)
-                .where(cls.match(FTS5Model.clean_query(term)))
-                .order_by(order_by))
+        pass
 
     @classmethod
     def _fts_cmd_sql(cls, cmd, **extra_params):
-        tbl = cls._meta.entity
-        columns = [tbl]
-        values = [cmd]
-        for key, value in extra_params.items():
-            columns.append(Entity(key))
-            values.append(value)
-
-        return NodeList((
-            SQL('INSERT INTO'),
-            cls._meta.entity,
-            EnclosedNodeList(columns),
-            SQL('VALUES'),
-            EnclosedNodeList(values)))
+        pass
 
     @classmethod
     def _fts_cmd(cls, cmd, **extra_params):
-        query = cls._fts_cmd_sql(cmd, **extra_params)
-        return cls._meta.database.execute(query)
+        pass
 
     @classmethod
     def automerge(cls, level):
-        if not (0 <= level <= 16):
-            raise ValueError('level must be between 0 and 16')
-        return cls._fts_cmd('automerge', rank=level)
+        pass
 
     @classmethod
     def merge(cls, npages):
-        return cls._fts_cmd('merge', rank=npages)
+        pass
 
     @classmethod
     def optimize(cls):
-        return cls._fts_cmd('optimize')
+        pass
 
     @classmethod
     def rebuild(cls):
-        return cls._fts_cmd('rebuild')
+        pass
 
     @classmethod
     def set_pgsz(cls, pgsz):
-        return cls._fts_cmd('pgsz', rank=pgsz)
+        pass
 
     @classmethod
     def set_rank(cls, rank_expression):
-        return cls._fts_cmd('rank', rank=rank_expression)
+        pass
 
     @classmethod
     def delete_all(cls):
-        return cls._fts_cmd('delete-all')
+        pass
 
     @classmethod
     def integrity_check(cls, rank=0):
-        return cls._fts_cmd('integrity-check', rank=rank)
+        pass
 
     @classmethod
     def VocabModel(cls, table_type='row', table=None):
-        if table_type not in ('row', 'col', 'instance'):
-            raise ValueError('table_type must be either "row", "col" or '
-                             '"instance".')
-
-        attr = '_vocab_model_%s' % table_type
-
-        if not hasattr(cls, attr):
-            class Meta:
-                database = cls._meta.database
-                table_name = table or cls._meta.table_name + '_v'
-                extension_module = fn.fts5vocab(
-                    cls._meta.entity,
-                    SQL(table_type))
-
-            attrs = {
-                'term': VirtualField(TextField),
-                'doc': IntegerField(),
-                'cnt': IntegerField(),
-                'rowid': RowIDField(),
-                'Meta': Meta,
-            }
-            if table_type == 'col':
-                attrs['col'] = VirtualField(TextField)
-            elif table_type == 'instance':
-                attrs['offset'] = VirtualField(IntegerField)
-
-            class_name = '%sVocab' % cls.__name__
-            setattr(cls, attr, type(class_name, (VirtualModel,), attrs))
-
-        return getattr(cls, attr)
-
-
+        pass
 OP.MATCH = 'MATCH'
 
 def match(lhs, rhs):
-    return Expression(lhs, OP.MATCH, rhs)
+    pass

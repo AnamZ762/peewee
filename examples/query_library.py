@@ -1,34 +1,25 @@
-# Collection of Query Examples.
-# https://docs.peewee-orm.com/en/latest/peewee/query_library.html
-
 from functools import partial
 from peewee import *
-
-
 db = PostgresqlDatabase('peewee_clubdata')
 
 class BaseModel(Model):
+
     class Meta:
         database = db
 
 class Member(BaseModel):
-    memid = AutoField()  # Auto-incrementing primary key.
+    memid = AutoField()
     surname = CharField()
     firstname = CharField()
     address = CharField(max_length=300)
     zipcode = IntegerField()
     telephone = CharField()
-    recommendedby = ForeignKeyField('self', backref='recommended',
-                                    column_name='recommendedby', null=True)
+    recommendedby = ForeignKeyField('self', backref='recommended', column_name='recommendedby', null=True)
     joindate = DateTimeField()
 
     class Meta:
         table_name = 'members'
-
-
-# Conveniently declare decimal fields suitable for storing currency.
 MoneyField = partial(DecimalField, decimal_places=2)
-
 
 class Facility(BaseModel):
     facid = AutoField()
@@ -40,7 +31,6 @@ class Facility(BaseModel):
 
     class Meta:
         table_name = 'facilities'
-
 
 class Booking(BaseModel):
     bookid = AutoField()
